@@ -1,74 +1,85 @@
-# Fiber MVC Boilerplate
+# go-messenger
 
-A boilerplate project for building web applications in Go using the Fiber framework. This project follows the **MVC (Model-View-Controller)** pattern to provide a clean and modular structure for your application.
+Backend de um aplicativo de mensagens, escrito em **Go**, desenvolvido na disciplina de Engenharia de Software e Sistemas do CIn-UFPE. O projeto foi feito em equipe, com desenvolvimento orientado a comportamento (BDD): cada funcionalidade começa como uma especificação em Gherkin (`features/`) e é validada por testes de integração.
 
-## Features
+Este é um fork do repositório da equipe ([Mlcarvalho1/go-messenger](https://github.com/Mlcarvalho1/go-messenger)).
 
-- **Fiber Framework**: High-performance and lightweight Go web framework.
-- **MVC Structure**: Organized into models, views, and controllers for scalability and maintainability.
-- **Ready to Extend**: Perfect starting point for building RESTful APIs or web applications.
+## Minha contribuição
 
----
+Fui responsável pela funcionalidade de **cadastro de usuário**:
 
-## Project Structure
+- **Cenários BDD** em `features/cadastro.feature`: cadastro com sucesso, com e sem foto de perfil, e falhas como e-mail inválido, e-mail já cadastrado, senha fraca, senhas diferentes e campos obrigatórios em branco.
+- **Implementação** do cadastro com Firebase Authentication: rota `POST /auth/sign-up`, controller, serviço e modelo de usuário.
+- **Testes de integração** do cadastro em `tests/integration/signup_test.go`.
 
-    ```bash
-    go-messenger/
-    ├── controllers/               <-- Contains application controllers (e.g., user controller)
-    ├── database/                  <-- Database configuration files
-    ├── models/                    <-- Contains application models (e.g., user model)
-    ├── routes/                    <-- Handles route definitions
-    ├── services/                  <-- Contains the business logic
-    ├── main.go                    <-- Entry point of the application
-    └── README.md                  <-- Project documentation
-    ```
+## Tecnologias
 
----
+- [Go](https://go.dev/) 1.22
+- [Fiber](https://gofiber.io/) (framework web, organizado em MVC)
+- [GORM](https://gorm.io/) com PostgreSQL
+- [Firebase Authentication](https://firebase.google.com/docs/auth) (cadastro, login e proteção de rotas)
+- Gherkin (BDD) e testes de integração com [testify](https://github.com/stretchr/testify)
 
-## Getting Started
+## Rotas
 
-### Prerequisites
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/auth` | Login com e-mail e senha; retorna o token do Firebase |
+| `POST` | `/auth/sign-up` | Cadastro de usuário |
 
-- **Golang**: Ensure you have Go installed on your machine. [Download Go](https://golang.org/dl/)
-- **Fiber**: Fiber framework is included in the dependencies.
+As rotas de usuário ficam atrás de um middleware que valida o token do Firebase.
 
----
+## Especificações (BDD)
 
-### Installation
+A pasta `features/` descreve o comportamento esperado do sistema: cadastro, login, recuperação de senha, listagem de contatos e de chats, pesquisa de chats, envio e recebimento de mensagens e mensagens em grupo. Nem todas as especificações estão implementadas neste repositório.
 
-1. Clone the repository:
+## Estrutura
+
+```
+controllers/   # recebem as requisições
+services/      # regras de negócio (usuário e autenticação)
+models/        # modelos de dados
+routes/        # definição das rotas
+middlewares/   # autenticação com Firebase
+database/      # conexão com o banco e configuração do Firebase
+features/      # especificações BDD (Gherkin)
+tests/         # testes de integração
+```
+
+## Como rodar
+
+Pré-requisitos: Go 1.22+, um banco PostgreSQL e um projeto Firebase com Authentication habilitado.
+
+1. Clone o repositório e instale as dependências:
 
    ```bash
-   git clone git@github.com:Mlcarvalho1/go-messenger.git
+   git clone https://github.com/Azvedo/go-messenger.git
    cd go-messenger
+   go mod tidy
    ```
 
-2. Install dependencies:
+2. Crie um arquivo `.env` na raiz com as variáveis:
 
-    ```
-    go mod tidy
-    ```
+   ```env
+   DB_HOST=
+   DB_USER=
+   DB_PASSWORD=
+   DB_NAME=
+   DB_PORT=
+   SERVICE_ACCOUNT_JSON=   # caminho do JSON da conta de serviço do Firebase
+   FIREBASE_API_KEY=
+   ```
 
-3. Run the application:
+3. Inicie o servidor (porta 3000):
 
-    ```
-    go run main.go
-    ```
+   ```bash
+   go run .
+   ```
 
-4. Access the application:
+## Testes
 
-    Open your browser and navigate to http://localhost:3000/user
+Os testes de integração usam o mesmo `.env` (banco e Firebase):
 
-## Running tests
-
-- **Integration Tests**
-    In te terminal run:
-    ```
-        make test-integration
-    ```
-
-    To receive the coverage report in html run:
-
-    ```
-        make test-integration-report
-    ```
+```bash
+make test-integration
+```
